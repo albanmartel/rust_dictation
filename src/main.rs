@@ -227,6 +227,8 @@ fn transcribe_with_whisper(wav_path: &str, model_path: &PathBuf) -> Result<Strin
             "-l",
             "fr",
             "-nt",
+            "--no-speech-thold",
+            "0.6",
             "-f",
             wav_path,
         ])
@@ -237,7 +239,16 @@ fn transcribe_with_whisper(wav_path: &str, model_path: &PathBuf) -> Result<Strin
         return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
     }
 
-    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
+
+    // Ignore common Whisper non-speech artifacts enclosed in brackets or parentheses
+    if (text.starts_with('[') && text.ends_with(']'))
+        || (text.starts_with('(') && text.ends_with(')'))
+    {
+        return Ok(String::new());
+    }
+
+    Ok(text)
 }
 
 /// Appends punctuation inferred from trailing silence duration and formats segment spacing.
