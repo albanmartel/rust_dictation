@@ -413,6 +413,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut silence_start: Option<Instant> = None;
     let mut last_rms: f32 = 0.0;
     let mut first_segment = true;
+    let mut after_newline = false;
 
     while running.load(Ordering::SeqCst) {
         let new_samples: Vec<f32> = {
@@ -455,10 +456,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 &raw_text,
                                 elapsed_silence,
                                 first_segment,
+                                after_newline,
                             );
                             if !formatted.is_empty() {
                                 println!("Transcribed:{}", formatted);
                                 append_to_output_file(&config.output_path, &formatted)?;
+                                after_newline = formatted.ends_with('\n');
                                 first_segment = false;
                             }
                         }
