@@ -242,7 +242,9 @@ fn transcribe_with_whisper(wav_path: &str, model_path: &PathBuf) -> Result<Strin
 
 /// Appends punctuation inferred from trailing silence duration and formats segment spacing.
 ///
-/// Adds a period (`.`) for pauses >= 1200 ms or a comma (`,`) for pauses >= 650 ms
+/// Adds a period followed by a newline (`.`) 
+/// for pauses >= 1200 ms 
+//  or a comma (`,`) for pauses >= 650 ms
 /// when the transcribed segment does not already end with terminal punctuation.
 ///
 /// # Arguments
@@ -258,6 +260,7 @@ fn format_with_silence_punctuation(
     raw_text: &str,
     pause_before_cut: Duration,
     first_segment: bool,
+    after_newline: bool,
 ) -> String {
     let mut text = raw_text.trim().to_string();
     if text.is_empty() {
@@ -270,14 +273,22 @@ fn format_with_silence_punctuation(
         || text.ends_with(',')
         || text.ends_with(';');
 
-    if pause_before_cut >= Duration::from_millis(1200) && !ends_with_punct {
-        text.push('.');
+    let mut added_newline = false;
+
+    if pause_before_cut >= Duration::from_millis(1200) {
+        if !ends_with_punct {
+            text.push('.');
+        }
+        text.push('\n');
+        added_newline = true;
     } else if pause_before_cut >= Duration::from_millis(650) && !ends_with_punct {
         text.push(',');
     }
 
-    if first_segment {
+    if first_segment || after_newline {
         text
+    } else if added_newline {
+        format!(" {}", text)
     } else {
         format!(" {}", text)
     }
