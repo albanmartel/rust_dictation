@@ -410,7 +410,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
 
         if new_samples.is_empty() {
-            std::thread::sleep(Duration::from_millis(30));
+            if last_rms == 0.0 {
+                std::thread::sleep(Duration::from_millis(50));
+            } else {
+                std::thread::sleep(Duration::from_millis(20));
+            }
             continue;
         }
 
