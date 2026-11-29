@@ -386,14 +386,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     let block: Vec<f32> = mono_accum.drain(..chunk_size).collect();
                     if let Ok(mut out) = rs.process(&[block], None) {
                         if let Some(ch0) = out.pop() {
-                            if let Ok(mut guard) = buf_writer.lock() {
+                            if let Ok(mut guard) = buf_writer.try_lock() {
                                 guard.extend_from_slice(&ch0);
                             }
                         }
                     }
                 }
             } else if !mono_accum.is_empty() {
-                if let Ok(mut guard) = buf_writer.lock() {
+                if let Ok(mut guard) = buf_writer.try_lock() {
                     guard.append(&mut mono_accum);
                 }
             }
